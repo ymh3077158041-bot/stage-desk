@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
+<title>山海会场 · 离线大屏</title>
+<style>
+*{box-sizing:border-box}html{font-family:Inter,system-ui,"Microsoft YaHei","PingFang SC",sans-serif;color:#172b33;background:#f5f4f0;font-size:15px;line-height:1.58;font-variant-numeric:tabular-nums}
+body{margin:0}button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}button,select{cursor:pointer}button,.file{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;line-height:1.45;border:1px solid #d8dede;background:#fff;border-radius:9px;padding:9px 14px;color:#233d46;transition:background-color .18s}
+button:not(:disabled):hover{background:#eaf1ef}button:disabled{cursor:default;opacity:.45}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #2b9183;outline-offset:3px}
+button.solid{background:#174a46;color:white;border-color:#174a46}button.solid:hover:not(:disabled){background:#06665d}button.go{background:#9d3923;color:white;border:1px solid #9d3923}button.go:hover:not(:disabled){background:#7c2014}
+button.soft{border-color:transparent;background:#efefeb}button.risk{color:#963626}button.slim{font-size:13px;padding:7px 11px}
+header{background:#112d35;color:white}header>div,main,footer{max-width:1540px;margin:0 auto;padding:0 3.5vw}header>div,header nav,.logo,.line,.tools,.caps,.flex,.score,.rtitle,.names,.person{display:flex;align-items:center;gap:10px}
+header>div{min-height:77px;justify-content:space-between}header nav,.line,.tools,.flex,.names{flex-wrap:wrap}header nav button{color:#f3f9f6;background:#ffffff0a;border-color:#ffffff30}header nav button:hover:not(:disabled){background:#ffffff20}header nav .cream{background:#ffe4aa;color:#402a14;border-color:#ffe4aa}header nav .cream:hover:not(:disabled){background:#fff2d2}.logo{gap:13px}.logo b{font-size:23px;letter-spacing:2px}.logo svg{width:39px}.logo small{font-size:13px;color:#bcd1d3;border-left:1px solid #ffffff40;padding-left:15px;margin-left:5px}
+main{padding-top:23px}.line{justify-content:space-between}.tag{padding:4px 10px;background:#fbe9ca;color:#713d0c;border-radius:7px;font-weight:700;font-size:13px}.tag.live{background:#d8ece5;color:#145e4d}.small,small,.note{font-size:13px;color:#556b70}.intro{margin-bottom:17px}.signal{height:9px;width:9px;border-radius:50%;background:#b3babb}.signal.on{background:#16745f;box-shadow:0 0 0 4px #dceee9}
+h1,h2,h3,p{margin:0}h1{font-size:21px}h2{font-size:18px;letter-spacing:.25px}h3{font-size:15px}h2 small{font-weight:400;margin-left:8px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,28vw,430px);gap:21px;align-items:start}.pane{border-radius:15px;background:white;border:1px solid #e0e3e0;box-shadow:0 2px 5px #15273304}.deck{display:grid;gap:17px;min-width:0}
+.frame{background:#0d2228;overflow:hidden;border-radius:14px;box-shadow:0 5px 12px #112c3519}
+#stage{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+#stage:fullscreen{width:100vw;height:100vh;object-fit:contain;background:#040608}
+.frame .tools{padding:11px 14px;color:#e4efee;justify-content:space-between}
+.frame button{background:transparent;border-color:#ffffff37;color:white;padding:7px 11px}.frame button:not(:disabled):hover{background:#ffffff14}
+.frame span{font-size:13px;color:#bcd0d3}.scene{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.scene button{flex-direction:column;align-items:start;gap:3px;padding:13px 16px;text-align:left;justify-content:flex-start;border-radius:12px;font-size:16px}.scene button span{font-size:12px;letter-spacing:.8px;font-weight:600;color:#687c80}
+.scene button[aria-pressed=true]{color:#164b42;background:#e2f0ea;border-color:#27675d;box-shadow:0 0 0 1px #27675d inset}
+.scene button[aria-pressed=true] span{color:#26665a}.scene i{font-style:normal;font-size:12px;color:#607378;font-weight:400}
+.control,.records{padding:20px}.control>.line{padding-bottom:15px;border-bottom:1px solid #e7e9e7;gap:7px}
+label:not(.file){display:grid;gap:6px;font-size:14px;font-weight:600;margin:12px 0}
+input,textarea,select{font-size:15px;font-weight:400;width:100%;min-width:0;border:1px solid #cbd3d3;border-radius:8px;background:#fff;padding:9px 11px;line-height:1.5}select{padding-right:4px}
+textarea{resize:vertical;min-height:116px;max-height:43vh;tab-size:2;white-space:pre}
+input[type=file]{font-size:13px}label>small{font-weight:400}select.inline{width:auto;max-width:143px;padding:7px 9px;font-size:14px}hr{border:none;border-top:1px solid #e7e9e7;margin:16px 0}.split{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:11px}
+.full{width:100%}.wide{padding:13px 10px;font-size:16px}.big{font-size:24px;font-weight:650}.score{border-radius:10px;background:#f5f6f4;padding:11px 14px;justify-content:space-around;text-align:center}
+.score small{display:block}.score b{font-size:22px;line-height:1.3}.under{margin:13px 0 0}.fill{flex:1}.modes{display:flex;gap:4px;background:#f0f2f0;padding:4px;border-radius:10px}
+.modes button{flex:1;padding:7px 6px;border-color:transparent;background:transparent;font-size:14px;color:#4e6469}.modes .on{color:#114f43;background:white;font-weight:700;box-shadow:0 1px 4px #16313520}
+details{margin-top:16px;border-top:1px solid #e7e9e7;padding-top:13px}summary{cursor:pointer;font-size:14px;font-weight:650}details p{margin:11px 0}.livecopy{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kbd{border:1px solid #d3dcda;border-bottom:2px solid #c3ceca;border-radius:5px;padding:1px 5px;display:inline-block;background:white;margin:0 3px;color:#334e56;font-size:12px}
+#alert{padding:11px 13px;margin:0 0 15px;border-left:4px solid #1f7a64;background:#e1f2e8;color:#144d45;font-size:14px;border-radius:8px}
+#alert.error,.error{background:#fff1dc;color:#8e341a;border-color:#bb4728}.muted{color:#5c7176}.records .head{padding-bottom:11px}.log{max-height:415px;overflow:auto;scrollbar-color:#cdd6d3 transparent}.round{border-top:1px solid #e7ebea;padding:13px 0}.names{margin-top:8px;gap:8px}.person{background:#eef3ef;border-radius:9px;padding:5px 7px 5px 10px;max-width:100%;flex-wrap:wrap;word-break:break-all}.person button{font-size:12px;padding:4px 9px;border-radius:6px}.person.miss{background:#f8f2eb;color:#794738}.rtitle{font-weight:600;flex-wrap:wrap;gap:6px}.round small{font-weight:400}
+#empty{margin:4px 0;line-height:1.7}.help{background:#faf8f2;border:1px solid #ece4d4;border-radius:10px;font-size:13px;line-height:1.65;padding:12px 14px;color:#6b502e}
+dialog{width:min(520px,95vw);border:0;border-radius:18px;color:#1c363d;padding:24px;box-shadow:0 12px 50px #0002}dialog::backdrop{background:#0a20299c}dialog h2{font-size:21px}dialog p{margin:10px 0;font-size:14px}dialog>.flex{justify-content:flex-end;margin-top:16px}#issue{padding:8px 10px;border-radius:8px}
+footer{padding-top:22px;padding-bottom:32px;color:#536d72;font-size:13px}a{color:#1b6258}noscript{display:block;padding:20px}
+@media(min-width:1650px){header>div,main,footer{padding-left:22px;padding-right:22px}}
+@media(max-width:1080px){header>div,main,footer{padding-left:23px;padding-right:23px}.layout{gap:14px;grid-template-columns:minmax(0,1fr) 315px}.control,.records{padding:15px}.scene button{padding:11px}.scene button i{display:none}.logo small{display:none}.frame .tools span{display:none}}
+@media(max-width:820px){.layout,.deck{display:contents}main{display:flex;flex-direction:column;gap:14px;padding-top:15px}.frame{order:2}.intro{order:0;margin:0}#alert{order:1;margin:0}.scene{order:3}.control{order:4}.records{order:5}header>div{padding:12px 18px;gap:8px;min-height:65px;flex-wrap:wrap}.logo b{font-size:19px}.logo svg{width:30px}.logo{gap:6px}header nav button{font-size:13px;padding:7px 9px}main,footer{padding-left:15px;padding-right:15px}.intro>.small{display:none}.scene button{align-items:center;padding:9px 4px;font-size:14px}.scene{gap:6px}.scene button span{font-size:10px}.control label{margin:11px 0}#project{padding:8px}header nav{gap:6px}.frame .tools{gap:6px;padding:8px}.tools button{font-size:12px}.line h1{font-size:18px}}
+</style></head><body>
+<header><div><div class="logo"><svg aria-hidden="true" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="19" r="13" fill="#ffcb7d"/><path d="M1 23Q12 14 22 25T47 24V44H1" fill="#112d35"/><path d="M2 25q9-8 20 1t24-1M2 33q9-8 20 1t24-1M2 41q9-8 20 1t24-1" stroke="#ffdb9b" stroke-width="2.7"/></svg><b>山海会场</b><small>离线大屏控制台</small></div>
+<nav><button id="how">怎么投屏</button><button id="project" class="cream">打开观众窗口 ↗</button></nav></div></header>
+<noscript>请使用启用了 JavaScript 的桌面浏览器。</noscript>
+<main>
+<div class="line intro"><div class="caps"><h1 id="sceneTitle">开场迎宾</h1><span id="flag" class="tag">彩排模式</span></div>
+<div class="caps small"><i class="signal" id="light"></i><span id="screenStatus">仅本机预览</span>　16 ∶ 9</div></div>
+<div role="status" id="alert" hidden></div>
+<div class="layout">
+<div class="deck">
+<div class="frame"><canvas id="stage" width="1920" height="1080" aria-label="当前观众画面预览"></canvas>
+<div class="tools"><span id="stageNote">彩排使用虚构名单</span><div class="flex"><button id="savePng">保存当前画面</button><button id="fullscreen">单屏全屏 ⛶</button></div></div></div>
+<nav class="scene" aria-label="切换环节">
+<button data-scene="home" aria-pressed="true"><span>01</span>开场迎宾<i>活动主题</i></button><button data-scene="timer"><span>02</span>中场休息<i>倒计时</i></button><button data-scene="draw"><span>03</span>随机点名<i>抽取与补选</i></button><button data-scene="end"><span>04</span>谢幕合影<i>结束寄语</i></button>
+</nav>
+<section class="pane records"><div class="line head"><h2 id="recordTitle">彩排记录</h2><div class="flex"><button class="slim" id="csv">导出 CSV</button><button class="slim" id="openBackup">存档与恢复</button></div></div>
+<p class="small" id="empty">切到「随机点名」，先用演示名单试一次。彩排记录不会进入正式场。</p><div id="log" class="log"></div></section>
+</div>
+<aside class="pane control">
+<div class="line"><h2>现场控制</h2><select class="inline" id="theme" aria-label="舞台配色"><option value="cinnabar">朱砂 · 红金</option><option value="jade">青岚 · 松绿</option><option value="ink">夜金 · 暮蓝</option></select></div>
+<div class="modes under"><button id="practice" class="on">彩排场</button><button id="official">正式场</button></div>
+<div id="banner">
+<label>主办方 / 活动简称<input id="org" value="远山创想工作室" maxlength="40" autocomplete="off"></label>
+<label>活动名<input id="eventName" value="二〇二七 · 迎新会" maxlength="38" autocomplete="off"></label>
+</div>
+<div id="copy">
+<label id="titleLabel"><span>开场大字</span><input id="titleIn" value="山海共赴" maxlength="30" autocomplete="off"></label>
+<label>短句<input id="slogan" value="把新一年的第一束光，送给并肩的你" maxlength="68" autocomplete="off"></label>
+<button id="showCopy" class="solid full wide">更新画面</button>
+</div>
+<div id="clock" hidden>
+<label>休息标题<input id="pauseTitle" maxlength="32" value="中场休息"></label>
+<div class="split"><label>回场提示<input id="hint" maxlength="52" value="请提前两分钟回到座位"></label><label>分钟<input type="number" min="1" max="99" step="1" id="minutes" value="10"></label></div>
+<div class="flex"><button id="runTimer" class="solid fill">开始计时</button><button id="resetTimer">重置</button></div>
+<p id="timeStatus" class="note under">倒计时按本机时间推进，换到其他画面后仍会计时。</p></div>
+<div id="pickPanel" hidden>
+<div class="score under"><div><small>总人数</small><b id="total">0</b></div><div><small>未抽中</small><b id="remain">0</b></div><div><small>轮数</small><b id="runs">0</b></div></div>
+<div class="flex under"><button class="fill" id="editNames">查看演示名单</button><button id="resetDemo">重置彩排</button></div>
+<div class="split"><label>环节名称<input id="drawName" maxlength="36" value="幸运嘉宾"></label><label>人数<input type="number" id="amount" min="1" max="8" step="1" value="2"></label></div>
+<button class="go full wide" id="roll">开始抽取</button>
+<button class="full under" id="lastRound" disabled>重显上一轮</button>
+<p class="note under" id="hintDraw">开始后再次点击或按空格揭晓。结果在开始时生成，已入选者全场不再参与。</p>
+</div>
+<p id="tip" class="help under">此处为彩排。正式使用前先切到「正式场」，让画面去掉彩排字样。</p>
+<details><summary>快捷键和提示</summary><p class="small">单屏全屏中按<span class="kbd">1</span>至<span class="kbd">4</span>切换环节，点名和休息页用<span class="kbd">空格</span>开始或停止。按<span class="kbd">Esc</span>退出全屏。</p>
+<p class="small">名单、设置与记录仅在当前页面内存里。关闭和刷新会丢失，重要节点请存档。公开投影尽量使用别名或号码。</p></details>
+</aside>
+</div>
+</main>
+<footer class="line"><span>名单仅在本页处理 · 无需联网 · 不含支付或内定功能</span><span>山海会场 1.0　·　<a href="https://github.com/ymh3077158041-bot/stage-desk" rel="noreferrer noopener" target="_blank">项目说明与反馈</a></span></footer>
+<dialog id="namesBox"><h2 id="namesTitle">正式名单</h2><p>一行一个屏显名，不要表头。每行最多 18 个字符，重名加不同的代号。请使用经授权的昵称或号码，无需手机号或证件号。</p>
+<label>从表格复制一列，最多 1500 人<textarea id="roster" rows="8" placeholder="青山 01&#10;青山 02&#10;小满" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<p id="issue" class="error" hidden></p><div class="flex"><button data-close>关闭</button><button id="setRoster" class="solid">启用这份名单</button></div></dialog>
+<dialog id="backupBox"><h2>存档与恢复</h2><p id="backText">正式场存档带有屏显名、入选记录、缺席标记和舞台文案。文件未加密，请保存在自己控制的电脑上。</p>
+<p class="small">存档仅保存已更新的画面文字。恢复会替换正式场并清空未应用文字，彩排记录不变。只打开自己生成的 JSON，恢复后从开场画面继续。倒计时需要重新设置。</p>
+<button id="backup" class="solid full">保存正式场存档</button><label>选择要恢复的 JSON<input type="file" id="restore" accept="application/json,.json"></label>
+<p id="notice" class="error" hidden></p><button id="fileChecked" hidden class="full solid">已确认文件保存在本机</button><div class="flex"><button id="fresh" class="risk">清空正式场名单和记录</button><button data-close>关闭</button></div></dialog>
+<dialog id="helpBox"><h2>把画面送到大屏</h2>
+<p><b>扩展屏</b>　电脑显示设置选择「扩展」。打开观众窗口并拖到投影屏，双击该窗口全屏。操作台和完整名单只留在本机。切勿在复制屏幕时打开名单。</p>
+<p><b>单屏</b>　确认设置后点单屏全屏。使用数字键 1 至 4 换场，点名页按空格开始和揭晓。退出全屏会露出操作台，请先暂停投影。</p>
+<p><b>演练</b>　先用彩排名单练一次。正式场可以只展示背景，不参加点名时无需录入名单。点名时每人只入选一次，缺席者可以保留记录并另选一人。</p>
+<p><b>保存</b>　可保存当前 1920×1080 图片。请在完整名单所在的页面存档，关闭网页前先确认文件能恢复。</p>
+<div class="flex"><button data-close class="solid">知道了</button></div></dialog>
+<script>
+'use strict';
+const Xi=(()=>{
+ const LIMIT=1500;
+ const err=s=>{throw Error(s)};
+ const noCtrl=/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]/u;
+ function field(x,n,name='内容'){
+    if(typeof x!=='string')err(name+'格式有误');
+    x=x.trim().normalize('NFC');
+    if(!x||Array.from(x).length>n||noCtrl.test(x))err(name+'请使用 1 至 '+n+' 个可见字符，不含制表符或换行');
+    return x;
+ }
+ function read(raw){
+    if(typeof raw!=='string'||raw.length>150000)err('请检查名单大小');
+    let out=[],used=new Map();
+    for(let [idx,v] of raw.split(/\r\n|\r|\n/).entries()){
+      if(!v.trim())continue;
+      let label=field(v,18,'第 '+(idx+1)+' 行');
+      let key=label.normalize('NFKC').toLowerCase().replace(/\s+/gu,' ');
+      if(used.has(key))err('第 '+used.get(key)+'、'+(idx+1)+' 行同名。请删掉重复行，或给两个同名者各加一个不同代号。');
+      used.set(key,idx+1);out.push(label);
+      if(out.length>LIMIT)err('每场最多 '+LIMIT+' 人');
+    }
+    if(!out.length)err('请先填写名单，每行一个屏显名。');
+    return out;
+ }
+ const start=raw=>({names:read(raw),rounds:[]});
+ const played=g=>new Set(g.rounds.flatMap(r=>r.ids));
+ const left=g=>g.names.length-played(g).size;
+ function pick(n) {
+    let x=new Uint32Array(1),ceil=Math.floor(4294967296/n)*n;
+    do{globalThis.crypto.getRandomValues(x)}while(x[0]>=ceil);
+    return x[0]%n;
+ }
+ function draw(g,label,n,origin=''){
+    let name=field(label,18,'环节名称');
+    if(!Number.isInteger(n)||n<1||n>8)err('每轮可选 1 至 8 人');
+    let done=played(g),pool=g.names.map((_,i)=>i).filter(i=>!done.has(i));
+    if(pool.length<n)err('还有 '+pool.length+' 人可选，请减少本轮人数');
+    if(origin)checkOrigin(g,origin,n,name);
+    const ids=[];
+    for(let i=0;i<n;i++)ids.push(pool.splice(pick(pool.length),1)[0]);
+    const round={name,ids,absent:[],origin,at:Date.now()};
+    g.rounds.push(round);return round;
+ }
+ function mark(g,ri,person){
+    let r=g.rounds[ri];
+    if(!r||!r.ids.includes(person)||r.absent.includes(person))err('该记录不能标记缺席');
+    r.absent.push(person);
+ }
+ function checkOrigin(g,s,n,name){
+    const [ri,id]=String(s).split('/').map(Number);
+    const r=g.rounds[ri];
+    if(n!==1||s!==ri+'/'+id||!r||r.name!==name||!r.absent.includes(id)||g.rounds.some(q=>q.origin===s))err('补选记录与缺席记录不匹配。');
+ }
+ const replace=(g,ri,id)=>draw(g,g.rounds[ri]?.name,1,ri+'/'+id);
+ function check(g) {
+    if(!g||!Array.isArray(g.names)||!g.names.length||g.names.length>LIMIT||!Array.isArray(g.rounds)||g.rounds.length>g.names.length)err('存档人数或轮次有误');
+    let next=start(g.names.join('\n')),seen=new Set();
+    if(next.names.length!==g.names.length||next.names.some((v,i)=>v!==g.names[i]))err('存档名单异常');
+    for(let r of g.rounds){
+      if(!r||!Array.isArray(r.ids)||r.ids.length<1||r.ids.length>8||!Array.isArray(r.absent)||r.absent.length>r.ids.length||
+         !Number.isSafeInteger(r.at)||r.at<0||r.at>8640000000000000||typeof r.origin!=='string'||field(r.name,18)!==r.name)err('存档轮次结构或时间不正确');
+      for(let id of r.ids){
+        if(!Number.isInteger(id)||id<0||id>=next.names.length||seen.has(id))err('同人重复入选或编号越界');
+        seen.add(id);
+      }
+      if(new Set(r.absent).size!==r.absent.length||r.absent.some(i=>!r.ids.includes(i)))err('缺席记录无对应人员');
+      if(r.origin)checkOrigin(next,r.origin,r.ids.length,r.name);
+      next.rounds.push({name:r.name,ids:[...r.ids],absent:[...r.absent],origin:r.origin,at:r.at});
+    }
+    return next;
+ }
+ function csv(g){
+    const q=x=>{
+      let s=String(x);
+      if(/^[\s]*[=+\-@＝＋－＠\t\r\n]/u.test(s)||/^0\d|^\d{12,}/.test(s))s="'"+s;
+      return '"'+s.replaceAll('"','""')+'"';
+    };
+    const lines=[['轮次','环节','屏显名','状态','类型','原轮次','原屏显名','时间（UTC）']];
+    g.rounds.forEach((r,i)=>{
+      let [orig,id]=r.origin.split('/').map(Number);
+      for(let v of r.ids)lines.push([i+1,r.name,g.names[v],r.absent.includes(v)?'缺席':'入选',r.origin?'补选':'常规',r.origin?orig+1:'',r.origin?g.names[id]:'',new Date(r.at).toISOString()]);
+    });
+    return '\uFEFF'+lines.map(row=>row.map(q).join(',')).join('\r\n')+'\r\n';
+ }
+ return {start,read,left,field,draw,replace,mark,check,csv,played,LIMIT};
+})();
+if(typeof module==='object'&&module.exports)module.exports=Xi;
+</script>
+<script>
+'use strict';
+// 舞台只接收指定展示内容和当前轮显示名。无外部图像、字体或音视频。
+const Screen=(()=>{
+ const P={
+  cinnabar:['#5b0710','#a31a1c','#cd3829','#fe9660','#f8d18d','#fff2d2','#46080f','#ed5732','#73101b','#93301c'],
+  jade:['#022934','#085152','#0b7271','#4bbaa6','#ffda95','#fff6dc','#012332','#1a958c','#045457','#207368'],
+  ink:['#090f20','#18213c','#443354','#c6834d','#ffd49b','#fff0d4','#080c1d','#975237','#2e2440','#622d2c']
+ };
+ const face='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif',serif='"STZhongsong","Songti SC","SimSun","Noto Serif CJK SC",serif';
+ const pi=Math.PI;const caches=new Map();
+ function paper(c,key){
+  if(caches.has(key)){c.drawImage(caches.get(key),0,0);return}
+  let ca=typeof document==='undefined'?null:document.createElement('canvas');
+  if(ca){ca.width=1920;ca.height=1080}
+  let b=ca?ca.getContext('2d'):c;
+  const p=P[key],gold=p[4];
+  const fill=(x,y,w,h,a)=>{b.fillStyle=a;b.fillRect(x,y,w,h)};
+  const arc=(x,y,r,a=0,z=pi*2,color=gold,w=1)=>{b.beginPath();b.arc(x,y,r,a,z);b.lineWidth=w;b.strokeStyle=color;b.stroke()};
+  const disk=(x,y,r,col=gold)=>{b.beginPath();b.fillStyle=col;b.arc(x,y,r,0,2*pi);b.fill()};
+  const line=(x,y,u,v,col=gold,w=1)=>{b.strokeStyle=col;b.lineWidth=w;b.beginPath();b.moveTo(x,y);b.lineTo(u,v);b.stroke()};
+  const g=b.createRadialGradient(940,686,115,902,662,1150);
+  g.addColorStop(0,p[2]);g.addColorStop(.52,p[1]);g.addColorStop(1,p[0]);fill(0,0,1920,1080,g);
+  b.save();b.beginPath();b.rect(0,0,1920,1080);b.clip();
+  let seed=23137;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  for(let j=0;j<11400;j++){let x=rand()*1920,y=rand()*1080;b.globalAlpha=.035+rand()*.06;fill(x,y,rand()*2+1,rand()*2+.7,j%2?gold:p[0])}
+  // 细金线围绕中心形成天球，四角留出投影裁切余量
+  b.globalAlpha=.17;arc(960,504,475);arc(960,504,466);arc(960,504,461);
+  for(let i=0;i<144;i++){let t=i*pi/72,r=475,l=i%6?4:15;line(960+Math.cos(t)*r,504+Math.sin(t)*r,960+Math.cos(t)*(r+l),504+Math.sin(t)*(r+l),gold,i%6?1:1.6)}
+  b.globalAlpha=.1;arc(960,504,560);arc(960,504,711);arc(960,504,756);
+  for(let [x,y,sz] of [[160,206,186],[1759,276,263],[382,547,42],[1498,145,51]]){
+    for(let j=0;j<65;j++){
+      const t=2*pi/65*j,dx=Math.cos(t),dy=Math.sin(t);
+      let r=sz*(.56+rand()*.44),r0=r*(.2+rand()*.54);
+      b.globalAlpha=.18+.38*rand();
+      line(x+dx*r0,y+dy*r0,x+dx*r,y+dy*r,j%5?gold:p[3],j%4?1.1:2.3);
+      if(j%2)disk(x+dx*(r+10),y+dy*(r+10),1.5+rand()*2,j%3?gold:p[5]);
+      if(j%4===0){b.globalAlpha=.6;disk(x+dx*(r+23),y+dy*(r+23),rand()*2.7)}
+    }
+    b.globalAlpha=.52;star(b,x,y,Math.sqrt(sz)*1.6,gold);
+  }
+  for(let j=0;j<415;j++){
+    let x=rand()*1920,y=rand()*988;
+    if(x>345&&x<1575&&y>95&&y<770)continue;
+    b.globalAlpha=.24+rand()*.6;
+    if(j%11===0)star(b,x,y,4+rand()*8,gold);else disk(x,y,.5+rand()*2.1,j%2?gold:p[3]);
+  }
+  b.globalAlpha=1;
+  // 低处的日轮与三层纸刻山峦
+  let sun=b.createLinearGradient(0,740,0,1005);sun.addColorStop(0,p[5]);sun.addColorStop(.32,p[4]);sun.addColorStop(1,p[3]);
+  b.globalAlpha=.26;for(let j=0;j<13;j++)arc(960,966,218+j*6,pi,2*pi,gold,1);
+  b.globalAlpha=1;disk(960,966,203,sun);
+  b.globalAlpha=.29;for(let i=0;i<18;i++){let yy=814+i*7,z=Math.sqrt(203*203-(966-yy)**2);line(960-z,yy,960+z,yy,p[1],i*.22+.2)}
+  const bands=[
+    [p[7],748,156,708,260,835,391,810,490,768,745,953,965,927,1205,915,1260,804,1418,796,1551,811,1711,633,1920,691],
+    [p[9],663,176,652,292,838,491,851,652,866,738,933,947,962,1203,997,1445,770,1581,758,1690,746,1804,789,1920,727],
+    [p[8],711,207,757,239,906,424,912,651,930,718,1012,1062,1002,1332,996,1451,822,1684,831,1740,833,1822,765,1920,778],
+    [p[6],788,168,774,309,976,527,947,756,920,802,1047,1105,1039,1408,1031,1469,903,1713,882,1801,865,1863,888,1920,849]
+  ];
+  for(let [idx,f] of bands.entries()){
+     let [base,h,...points]=f;
+     function curve(y){
+       b.beginPath();b.moveTo(-2,h+y);
+       for(let j=0;j<points.length;j+=6)b.bezierCurveTo(points[j],points[j+1]+y,points[j+2],points[j+3]+y,points[j+4],points[j+5]+y);
+     }
+     b.globalAlpha=.98;curve(0);b.lineTo(1920,1088);b.lineTo(-2,1088);b.closePath();
+     let fade=b.createLinearGradient(0,h,0,1080);fade.addColorStop(0,base);fade.addColorStop(1,p[0]);b.fillStyle=fade;b.fill();
+     for(let j=0;j<27;j++){b.globalAlpha=j?.16:.72;curve(j*(2+j*.22));b.lineWidth=j?1.15:2.35;b.strokeStyle=gold;b.stroke()}
+     for(let j=0;j<400;j++){
+       let x=rand()*1920,y=h+rand()*(1080-h);if(y<h+65+Math.min(x,1920-x)*.26)continue;
+       b.globalAlpha=rand()*.62;disk(x,y,.4+rand()*2,gold)
+     }
+  }
+  b.globalAlpha=.52;
+  for(let [x,y,f] of [[80,86,1],[1840,86,-1]]){
+    b.save();b.translate(x,y);b.scale(f,1);line(0,56,0,0,gold,2);line(0,0,60,0,gold,2);line(10,-10,10,12,gold,2);line(10,12,32,12,gold,2);disk(1,0,3.3,gold);b.restore();
+  }
+  b.restore();
+  if(ca){caches.set(key,ca);c.drawImage(ca,0,0)}
+ }
+ function star(c,x,y,r,col){
+   c.save();c.translate(x,y);c.fillStyle=col;c.beginPath();
+   for(let j=0;j<4;j++){c.lineTo(0,-r);c.quadraticCurveTo(r*.12,-r*.12,r,0);c.rotate(Math.PI/2)}c.closePath();c.fill();c.restore()
+ }
+ function draw(c,m){
+   c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1920,1080);const p=P[m.theme]||P.cinnabar;
+   paper(c,P[m.theme]?m.theme:'cinnabar');
+   const ink=p[5],gold=p[4];
+   function label(s,x,y,size,maxWidth,color=ink,f=face,w=600,tracking=0){
+     if(!s)return; c.save();c.font=w+' '+size+'px '+f;c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';
+     let chars=Array.from(s);let wid=tracking?chars.reduce((acc,v)=>acc+c.measureText(v).width,0)+tracking*(chars.length-1):c.measureText(s).width;
+     c.translate(x,y);if(wid>maxWidth)c.scale(maxWidth/wid,maxWidth/wid);
+     if(tracking){let start=-wid/2;for(let v of chars){let a=c.measureText(v).width;c.fillText(v,start+a/2,0);start+=a+tracking}}
+     else c.fillText(s,0,0);c.restore()
+   }
+   function rule(y,len=324){
+     c.save();c.strokeStyle=gold;c.lineWidth=1.8;c.globalAlpha=.74;
+     for(let f of [-1,1]){c.beginPath();c.moveTo(960+f*24,y);c.lineTo(960+f*len,y);c.stroke();star(c,960+f*len,y,5,gold)}
+     star(c,960,y,10,gold);c.restore()
+   }
+   let isList=m.mode==='result', title=m.title||'乘风共赴', regular=m.mode==='home'||m.mode==='end'||m.mode==='board';
+   if(m.dry){
+      c.fillStyle=p[6];c.fillRect(93,103,205,61);label('彩排模式',195,134,30,180,gold,face,600,5);
+   }
+   label(m.org,960,112,36,984,gold,face,550,6);rule(173,175);
+   if(regular){
+     label(m.kicker||m.event,960,287,47,1010,gold,face,450,9);
+     const f=m.brush?'"Zhi Mang Xing",'+serif:serif;
+     const h=m.brush?255:192;
+     let lim=m.brush?1450:1370;
+     c.save();c.shadowBlur=24;c.shadowColor=p[0];c.shadowOffsetY=8;
+     label(title,960,m.brush?478:465,h,lim,ink,f,m.brush?400:650,m.brush?0:12);c.restore();
+     rule(606,393);
+     label(m.sub,960,679,43,1260,ink,face,500,6);
+   }else if(m.mode==='timer'){
+     label(m.kicker||'中场休息',960,275,58,1220,gold,face,600,8);
+     label(m.time,960,489,246,1280,ink,'"Arial",sans-serif',700,3);rule(637,367);label(m.sub,960,693,39,1120,ink,face,500,3);
+   }else if(m.mode==='draw'||m.mode==='rolling'){
+     label(m.kicker,960,277,44,1015,gold,face,500,5);
+     label(m.title,960,430,146,1330,ink,serif,700,9);
+     if(m.mode==='rolling'){
+       let phase=m.tick||0;
+       for(let k=0;k<9;k++){let tt=Math.sin(phase-k*.76);star(c,960+(k-4)*100,604-tt*13,16+tt*7,gold)}
+       label('正在选取',960,698,41,910,gold,face,500,6)
+     }else{rule(560);label(m.sub,960,656,58,1170,gold,face,600,6)}
+   }else if(isList){
+     const count=m.names.length,cols=count<4?count:count<7?Math.ceil(count/2):4,rows=Math.ceil(count/cols),boxw=(count===1?1380:1460)/cols;
+     label(m.kicker,960,251,41,1015,gold,face,500,7);
+     label(m.title,960,343,85,1220,ink,serif,700,8);rule(415,366);
+     for(let [j,name] of m.names.entries()){
+       let row=Math.floor(j/cols),here=Math.min(count-row*cols,cols);
+       let x=960+(j%cols-(here-1)/2)*boxw,y=rows===1?566:512+row*153;
+       let a=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter('zh',{granularity:'grapheme'}).segment(name),s=>s.segment):Array.from(name);
+       if(a.length>8&&count>1){
+         let cut=Math.ceil(a.length/2);label(a.slice(0,cut).join(''),x,y-28,52,boxw-23,ink,face,680);label(a.slice(cut).join(''),x,y+28,52,boxw-23,ink,face,680);
+       }else label(name,x,y,count===1?155:cols===2?104:cols===3?93:74,boxw-45,ink,face,650);
+       if(j%cols<here-1){c.save();c.globalAlpha=.45;c.fillStyle=gold;c.fillRect(x+boxw/2,y-45,1.5,90);c.restore()}
+     }
+   }
+   if(m.bottom){label(m.bottom,960,864,35,315,p[0],face,600,2)}
+   if(m.dry){label('演示名单',1736,946,29,250,ink,face,500,5)}
+   c.restore();
+ }
+ return {draw};
+})();
+if(typeof module==='object'&&module.exports)module.exports=Screen;
+</script>
+<script>
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id),all=sel=>Array.from(document.querySelectorAll(sel));
+ const canvas=$('stage'),g=canvas.getContext('2d',{alpha:false});
+ const dryList='云舟 01\n云舟 02\n青禾\n小海\n小鹿\n小满\n小乔\n安宁\n星河\n夏初\n红豆\n知秋';
+ let demo=Xi.start(dryList),official=null,isDry=true,scene='home',mode='home',mirror=null,audience=null;
+ let rolling=false,dirty=false,anim,lastFrame=0,restoreVersion=0,alertTimer;
+ let settings={org:'远山创想工作室',event:'二〇二七 · 迎新会',theme:'cinnabar',home:['山海共赴','把新一年的第一束光，送给并肩的你'],end:['明年再会','山有回响，路有同行']};
+ let liveRound=null,nextCue={name:'幸运嘉宾',count:2},clock;
+ let sharedDraft=null;const unsent={};
+ const game=()=>isDry?demo:official,names={home:'开场迎宾',timer:'中场休息',draw:'随机点名',end:'谢幕合影'};
+ const show=(id,on)=>$(id).hidden=!on, text=(id,s)=>$(id).textContent=s;
+ const note=(s='',error=false)=>{
+    let el=$('alert');clearTimeout(alertTimer);el.textContent=s;el.className=error?'error':'';el.hidden=!s;
+    if(s&&!error)alertTimer=setTimeout(()=>el.hidden=true,6800);
+ };
+ function plain(tag,cls,s){const e=document.createElement(tag);if(cls)e.className=cls;if(s!==undefined)e.textContent=s;return e}
+ function action(el,fn){el.addEventListener('click',()=>{try{el.blur();fn()}catch(e){notice(e)}})}
+ function notice(e){note(e.message||'内容无法处理，请检查后重试。',true)}
+ function changes(){if(!isDry)dirty=true}
+ function screenLive(){return !!(mirror&&!mirror.closed)}
+ function saveBlob(blob,name){
+    if(!blob)return note('浏览器未生成文件，请重试。',true);
+    const el=document.createElement('a'),u=URL.createObjectURL(blob);
+    el.href=u;el.download=name;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ }
+ function stamp(){return new Date().toISOString().slice(0,19).replace(/[-:T]/g,'')+'Z'}
+ function audienceState(){
+    const active=screenLive();$('light').classList.toggle('on',active);
+    text('screenStatus',active?'观众窗口已打开':'仅本机预览');
+    text('project',active?'关闭观众窗口':'打开观众窗口 ↗');
+    if(!active){mirror=null;audience=null}
+ }
+ function push(){
+    if(!screenLive()||!audience)return;
+    try{audience.drawImage(canvas,0,0)}
+    catch{audience=null;note('观众窗口已失去连接，请关闭后重新打开。',true)}
+ }
+ function openMirror(){
+    if(screenLive()){mirror.close();audienceState();return}
+    let w=window.open('','_blank','popup=yes,width=1056,height=594,resizable=yes');
+    if(!w)return note('观众窗口被浏览器拦截。允许本页打开弹窗，或使用单屏全屏。',true);
+    try{
+      const d=w.document;d.title='山海会场 · 观众画面（双击全屏）';
+      Object.assign(d.body.style,{margin:0,background:'#050607',display:'grid',placeItems:'center',overflow:'hidden'});
+      const v=d.createElement('canvas');v.width=1920;v.height=1080;
+      Object.assign(v.style,{display:'block',width:'100vw',height:'100vh',objectFit:'contain'});
+      d.body.replaceChildren(v);mirror=w;audience=v.getContext('2d',{alpha:false});push();
+      v.ondblclick=()=>{if(d.fullscreenElement)d.exitFullscreen().catch(notice);else v.requestFullscreen().catch(()=>note('请在观众屏使用浏览器全屏菜单。',true))};
+      audienceState();note('把观众窗口拖到扩展屏，双击该画面全屏。请勿使用复制屏幕模式。');
+    }catch(e){w.close();audienceState();note('窗口无法打开，请试用单屏全屏。',true)}
+ }
+ function timerReset(){
+    let mins=Number($('minutes').value);
+    if(!Number.isInteger(mins)||mins<1||mins>99)throw Error('休息时间可填 1 至 99 整分钟。');
+    clock={title:Xi.field($('pauseTitle').value,16,'休息标题'),hint:Xi.field($('hint').value,26,'回场提示'),end:0,ms:mins*60000,mins};
+    text('runTimer','开始计时');text('timeStatus','设置后点击开始。切到其他画面后仍会计时。');
+    if(scene==='timer')paint()
+ }
+ function clockTick(){
+    if(clock.end){clock.ms=Math.max(0,clock.end-Date.now());
+      if(clock.ms<=0){clock.end=0;text('runTimer','重新开始');text('timeStatus','时间到，请提醒观众入座。')}
+    }
+    const s=Math.ceil(clock.ms/1000);
+    return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
+ }
+ function timerRun(){
+    if(clock.end){clockTick();clock.end=0;text('runTimer','继续计时');text('timeStatus','计时已暂停。需更换时长或文案时点击重置。')}
+    else{
+      if(clock.ms===0||clock.mins!==Number($('minutes').value)||clock.ms===clock.mins*60000)timerReset();
+      clock.end=Date.now()+clock.ms;text('runTimer','暂停计时');text('timeStatus','计时中。更改时长或文案后，点击重置才生效。')
+    }
+    paint()
+ }
+ function paint(t=0){
+    let m={mode,dry:isDry,theme:settings.theme,org:settings.org,kicker:settings.event};
+    if(mode==='home'||mode==='end'){[m.title,m.sub]=settings[mode]}
+    if(mode==='timer'){m.kicker=clock.title;m.time=clockTick();m.sub=clock.ms?clock.hint:'休息结束，请回到座位'}
+    if(mode==='draw'){m.title=nextCue.name;m.sub=nextCue.count+' 位嘉宾'}
+    if(mode==='rolling'){m.title=nextCue.name;m.tick=t/157}
+    if(mode==='result'&&liveRound){
+      m.kicker=liveRound.origin?'补选结果':'本轮入选';m.title=liveRound.name;
+      m.names=liveRound.ids.map(i=>game().names[i]);
+    }
+    Screen.draw(g,m);push();
+    canvas.setAttribute('aria-label',[isDry?'彩排':'正式',m.org,m.kicker,m.title,m.sub,m.time,m.names?.join('、')].filter(Boolean).join('，'));
+ }
+ function animate(t){
+    if(!rolling)return;
+    if(t-lastFrame>65){paint(t);lastFrame=t}
+    anim=requestAnimationFrame(animate)
+ }
+ function locks(){
+    for(let el of all('[data-scene],#practice,#official,#theme,#editNames,#resetDemo,#amount,#drawName,#csv,#openBackup,#savePng,#lastRound,#log button'))el.disabled=rolling;
+    const active=game();$('lastRound').disabled=rolling||!active?.rounds.length;
+    $('csv').disabled=rolling||!active?.rounds.length;
+    $('roll').disabled=!rolling&&(!active||Xi.left(active)===0);
+    text('roll',rolling?'揭晓本轮结果':!active?'请先填写正式名单':Xi.left(active)?'开始抽取':'本场已全部入选');
+    $('roll').className=rolling?'solid full wide':'go full wide';
+ }
+ function records(){
+    const active=game();
+    text('recordTitle',(isDry?'彩排':'正式')+'记录');text('total',active?.names.length||0);
+    text('remain',active?Xi.left(active):0);text('runs',active?.rounds.length||0);
+    text('editNames',isDry?'查看演示名单':active?.rounds.length?'查看锁定名单':active?'核对 / 修改名单':'录入正式名单');
+    show('resetDemo',isDry);show('empty',!active?.rounds.length);
+    text('empty',isDry?'切到「随机点名」，先用演示名单试一次。彩排记录不会进入正式场。':active?'名单已就绪，本场还没有入选记录。':'正式场尚未录入名单，仅展示背景时无需填写。');
+    let frag=document.createDocumentFragment();
+    if(active){
+      const used=new Set(active.rounds.map(r=>r.origin)),canMore=Xi.left(active)>0;
+      for(let k=active.rounds.length-1;k>=0;k--){
+        const r=active.rounds[k],root=plain('div','round'),head=plain('div','rtitle','第 '+(k+1)+' 轮　'+r.name);
+        let at=new Date(r.at).toLocaleTimeString('zh-CN',{hour12:false});
+        head.append(plain('small','', (r.origin?'补选 · 替补 '+active.names[r.origin.split('/')[1]]+' · ':'')+at));
+        let list=plain('div','names');
+        for(let i of r.ids){
+          let absent=r.absent.includes(i),person=plain('div','person'+(absent?' miss':''),active.names[i]);
+          function control(label,doIt){let b=plain('button','',label);action(b,doIt);person.append(b)}
+          if(absent){
+            let done=used.has(k+'/'+i);
+            person.append(plain('small','',done?'缺席 · 已补选':'缺席'));
+            if(!done&&canMore)control('补选 1 位',()=>{
+              if(rolling||!confirm('从剩余人员中随机补选一位？记录将保留，投影会显示补选结果。'))return;
+              let newR=Xi.replace(active,k,i);changes();changeScene('draw',false);liveRound=newR;mode='result';paint();records();
+            })
+          }else control('标记缺席',()=>{
+             if(rolling||!confirm('确认「'+active.names[i]+'」缺席？原记录会保留，本场不再参与。'))return;
+             Xi.mark(active,k,i);changes();records();note('已记缺席，原轮次仍可查。若有余量，可在记录旁补选。');
+          });
+          list.append(person)
+        }
+        root.append(head,list);frag.append(root)
+      }
+    }
+    $('log').replaceChildren(frag);$('log').scrollTop=0;locks()
+ }
+ function setCue(){
+    let name=Xi.field($('drawName').value,18,'环节名称'),count=Number($('amount').value);
+    if(!Number.isInteger(count)||count<1||count>8)throw Error('每轮请填写 1 至 8 人。');
+    nextCue={name,count}
+ }
+ function drawing(){
+    if(scene!=='draw')return;
+    if(rolling){cancelAnimationFrame(anim);rolling=false;mode='result';records();paint();note();return}
+    let active=game();if(!active){
+      if(document.fullscreenElement)return note('请先暂停投影，回到操作台录入名单。',true);
+      return openNames()
+    }
+    setCue();if(nextCue.count>Xi.left(active))throw Error('还有 '+Xi.left(active)+' 人可选，请减少本轮人数。');
+    if(!isDry&&!active.rounds.length&&!confirm('正式场共 '+active.names.length+' 人。本轮随机选 '+nextCue.count+' 人，开始后名单锁定，结果会立即产生且不能撤销。确认开始？'))return;
+    liveRound=Xi.draw(active,nextCue.name,nextCue.count);changes();rolling=true;mode='rolling';locks();paint();note();anim=requestAnimationFrame(animate)
+ }
+ function changeScene(dest,clear=true){
+    if(rolling)return;
+    scene=dest;mode=dest;if(clear)note();text('sceneTitle',names[dest]);
+    for(let b of all('[data-scene]'))b.setAttribute('aria-pressed',String(b.dataset.scene===dest));
+    const copy=dest==='home'||dest==='end';
+    show('copy',copy);show('banner',copy);show('clock',dest==='timer');show('pickPanel',dest==='draw');
+    if(copy){
+       [$('org').value,$('eventName').value]=sharedDraft||[settings.org,settings.event];
+       $('titleLabel').querySelector('span').textContent=dest==='home'?'开场大字':'谢幕大字';
+       [$('titleIn').value,$('slogan').value]=unsent[dest]||settings[dest];
+       text('showCopy',unsent[dest]||sharedDraft?'有未应用的文字 · 更新画面':'更新画面')
+    }
+    if(dest==='draw'){try{setCue()}catch{$('drawName').value=nextCue.name;$('amount').value=nextCue.count}}
+    $('theme').value=settings.theme;
+    paint();locks()
+ }
+ function switchBank(dry){
+    if(rolling)return;
+    isDry=dry;liveRound=null;
+    for(const b of ['practice','official']){
+      let on=dry===(b==='practice');$(b).classList.toggle('on',on);$(b).setAttribute('aria-pressed',String(on))
+    }
+    $('flag').classList.toggle('live',!dry);text('flag',dry?'彩排模式':'正式模式');
+    text('tip',dry?'彩排名单和结果单独保存。切到正式场后，画面不再显示彩排字样。':'正式场只在本页保留。请在每个重要节点存档，刷新或关页后可手动恢复。');
+    text('stageNote',dry?'彩排使用虚构名单':'正式画面 · 本机处理');
+    records();changeScene(scene)
+ }
+ function openNames(){
+    if(rolling)return;
+    let locked=isDry||!!official?.rounds.length;
+    text('namesTitle',isDry?'彩排 · 虚构名单':locked?'正式名单已锁定':'正式名单');
+    $('roster').value=game()?.names.join('\n')||'';$('roster').readOnly=locked;show('issue',false);show('setRoster',!locked);
+    $('namesBox').showModal()
+ }
+ function setRoster(){
+   try{
+    if(isDry||official?.rounds.length)return;
+    const x=Xi.start($('roster').value);
+    if(!confirm('启用 '+x.names.length+' 个屏显名？选取前可再调整。'))return;
+    official=x;dirty=true;restoreVersion++;$('namesBox').close();records();mode='draw';liveRound=null;
+    if(nextCue.count>x.names.length){$('amount').value=1;setCue()}paint();note('已保存名单到本页。建议现在下载一份正式场存档。')
+   }catch(e){text('issue',e.message);show('issue',true)}
+ }
+ function config(x){
+   const val=(s,l)=>Xi.field(s,l,'舞台文字');
+   if(!x||!['jade','ink','cinnabar'].includes(x.theme))throw Error('请检查主题设置');
+   return {org:val(x.org,20),event:val(x.event,19),theme:x.theme,home:[val(x.home?.[0],15),val(x.home?.[1],34)],end:[val(x.end?.[0],15),val(x.end?.[1],34)]}
+ }
+ function setCopy(){
+   if(!['home','end'].includes(scene))return;
+   settings=config({...settings,org:$('org').value,event:$('eventName').value,[scene]:[$('titleIn').value,$('slogan').value]});
+   sharedDraft=null;delete unsent[scene];text('showCopy','更新画面');dirty=true;
+   paint();note('已同步当前画面。活动名和主办方在彩排及正式场共用。')
+ }
+ function clearNight(){
+   if(rolling||!official||!confirm('清空本机页面的正式名单和全部记录？要保留请先取消并存档。'))return;
+   restoreVersion++;official=null;dirty=false;$('backupBox').close();switchBank(true);note('正式场已清空，回到彩排。')
+ }
+ function archive(){
+    if(rolling)return;
+    let data=JSON.stringify({kind:'stage-desk-v1',settings,official});
+    saveBlob(new Blob([data],{type:'application/json'}),'会场_正式存档_'+stamp()+'.json');
+    text('notice','已请求下载，请核对下载目录。确认文件已保存后可解除本次离开提示。');show('notice',true);show('fileChecked',true)
+ }
+ async function restore(file){
+    if(!file)return;
+    show('fileChecked',false);
+    const version=++restoreVersion;
+    try{
+      if(file.size>2500000)throw Error('文件过大，请选择本工具导出的 JSON 存档。');
+      let raw=JSON.parse(await file.text());
+      if(version!==restoreVersion||!$('backupBox').open||rolling)return;
+      if(raw.kind!=='stage-desk-v1')throw Error('这份文件不属于山海会场。');
+      let incoming=config(raw.settings),room=raw.official===null?null:Xi.check(raw.official);
+      if(!confirm('恢复正式场 '+(room?.names.length||0)+' 人、'+(room?.rounds.length||0)+' 轮？现有正式场和画面文案会被替换。'))return;
+      official=room;settings=incoming;dirty=false;sharedDraft=null;delete unsent.home;delete unsent.end;
+      scene='home';mode='home';$('minutes').value=10;$('pauseTitle').value='中场休息';$('hint').value='请提前两分钟回到座位';timerReset();
+      $('backupBox').close();switchBank(false);note('已恢复正式场。请在继续前核对记录。')
+    }catch(e){text('notice',e instanceof SyntaxError?'文件格式错误，现有记录未更改。':(e.message||'无法读取存档'));show('notice',true)}
+    finally{$('restore').value=''}
+ }
+ action($('how'),()=>$('helpBox').showModal());
+ for(let b of all('[data-close]'))action(b,()=>b.closest('dialog').close());
+ for(let b of all('[data-scene]'))action(b,()=>changeScene(b.dataset.scene));
+ $('theme').onchange=()=>{settings.theme=$('theme').value;if(official||!isDry)dirty=true;paint()};
+ action($('practice'),()=>{if(!isDry)switchBank(true)});
+ action($('official'),()=>{if(isDry)switchBank(false)});
+ action($('showCopy'),setCopy);action($('editNames'),openNames);action($('setRoster'),setRoster);
+ for(let b of all('#banner input,#copy input'))b.addEventListener('input',()=>{
+   if(!['home','end'].includes(scene))return;
+   if(b.closest('#banner'))sharedDraft=[$('org').value,$('eventName').value];
+   else unsent[scene]=[$('titleIn').value,$('slogan').value];
+   text('showCopy','有未应用的文字 · 更新画面')
+ });
+ action($('project'),openMirror);action($('fullscreen'),()=>canvas.requestFullscreen().catch(()=>note('全屏不可用，请尝试浏览器顶部的全屏菜单。',true)));
+ action($('savePng'),()=>{let file=(isDry?'彩排_':'正式_')+names[scene]+'_'+stamp()+'.png';canvas.toBlob(b=>saveBlob(b,file),'image/png')});
+ action($('runTimer'),timerRun);action($('resetTimer'),timerReset);
+ action($('roll'),drawing);action($('lastRound'),()=>{if(game()?.rounds.length){liveRound=game().rounds.at(-1);mode='result';paint()}});
+ action($('resetDemo'),()=>{if(isDry){demo=Xi.start(dryList);liveRound=null;changeScene('draw');records();note('彩排已重置，正式场记录不变。')}});
+ action($('csv'),()=>{if(game()?.rounds.length)saveBlob(new Blob([Xi.csv(game())],{type:'text/csv;charset=utf-8'}),(isDry?'彩排_':'正式_')+'结果_'+stamp()+'.csv')});
+ action($('openBackup'),()=>{show('notice',false);show('fileChecked',false);$('fresh').disabled=!official;$('backupBox').showModal()});
+ action($('fileChecked'),()=>{dirty=false;$('backupBox').close();note('已记录存档确认。名单或记录变更后，请再次存档。')});
+ action($('backup'),archive);action($('fresh'),clearNight);
+ $('restore').onchange=e=>restore(e.target.files[0]);
+ $('namesBox').onclose=()=>{$('roster').value=''};
+ $('backupBox').onclose=()=>{restoreVersion++;$('restore').value=''};
+ $('amount').onchange=$('drawName').onchange=()=>{try{setCue();if(scene==='draw'&&!rolling){mode='draw';paint();note()}}catch(e){notice(e)}};
+ document.addEventListener('keydown',e=>{
+    if(e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select,button,summary,a'))return;
+    try{
+      if(e.code==='Space'&&['draw','timer'].includes(scene)){e.preventDefault();if(scene==='draw')drawing();else timerRun()}
+      else if(document.fullscreenElement===canvas&&/^[1234]$/.test(e.key))changeScene(['home','timer','draw','end'][Number(e.key)-1])
+    }catch(e){notice(e)}
+ });
+ window.addEventListener('beforeunload',e=>{if(sharedDraft||unsent.home||unsent.end||dirty||rolling&&!isDry){e.preventDefault();e.returnValue=''}});
+ window.addEventListener('pagehide',()=>{if(screenLive())mirror.close()});
+ timerReset();switchBank(true);
+ setInterval(()=>{if(mirror?.closed)audienceState();if(clock.end){let old=clock.ms;clockTick();if(scene==='timer'&&Math.ceil(old/1000)!==Math.ceil(clock.ms/1000))paint()}},220);
+})();
+</script>
+</body></html>
